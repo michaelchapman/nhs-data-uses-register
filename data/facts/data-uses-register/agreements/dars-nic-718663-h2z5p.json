@@ -1,0 +1,80 @@
+{
+ "base_reference": "DARS-NIC-718663-H2Z5P",
+ "versions": [
+  {
+   "reference": "DARS-NIC-718663-H2Z5P-v0.10",
+   "states": [
+    {
+     "activities": "No data will flow to NHS England for the purposes of this Data Sharing Agreement (DSA). \n\nNHS England will grant access to the Data via the Secure Data Environment (SDE).  The SDE is a secure data and research analysis platform.  It allows approved researchers with approved projects access to pseudonymised data and industry-leading analytics tools.  \n\nNHS England will provide the relevant records from the Civil registrations of Deaths, Cancer Waiting Times Data Set, Diagnostic Imaging Data set, HES APC, HES OP and NDRS Cancer Consolidated Data Set to substantive employees of London School of Hygiene and Tropical Medicine and Queen Mary University of London via the SDE. \n\nThe Data will contain no direct identifying data items. The Data will be pseudonymised, and individuals cannot be reidentified through linkage with other data in the possession of the recipient. \n\nData will be minimised as follows:\nAll CWT patients referred for head-and-neck-cancer from 1 April 2018 to latest available period\nOR \nAll patients in the NDRS consolidated cancer data diagnosed with head-and-neck cancer from 1 April 2018 to as recent as possible based on the following codes -\nC00 - C14; C30 - C32; C43.0-C43.4; C44.0; C44.3; C44.4; C73.0; C76.0; C77.0.\n\nThe Data will not be transferred to any other location. \n\nSDE users can request exportation of aggregated analysis results (suppressed and summarised according to the NHSE SDE Disclosure Control rules) subject to review and approval by the NHS England SDE Output Checking team. The SDE Output Checking team will ensure that no output contains information which could be used either on its own or in conjunction with other data to breach an individual's privacy.  \n\nUsers must identify themselves via a multi-factor authentication mechanism and are only able to access the datasets detailed within this DSA.  The access and use of the system is fully auditable, and all users must comply with the use of the Data as specified in this DSA.   \n\nUsers are only authorised to access the Data specified in this DSA and can utilise a variety of analytical tools available within the SDE platform. Users are not permitted to export record-level data from the SDE.  \n\nThe Data will be stored on servers at NHS England.   \n\nThe Controllers are only permitted to perform analyses within SDE on work packages 3 and 6.  \n\nThe Controller(s) must confirm and provide evidence upon audit by NHS England that access via any remote device complies with the data security obligations within this DSA and the Data Sharing Framework Contract. \n\nFor remote access: \n- Remote access will only be from secure locations situated within the territory of use (as further restricted elsewhere within the DSA if so done) stated within this DSA; \n- Access controls granting users the minimum level of access required are in place; \n- Remote access is only via secure connections (e.g., VPNs or secure protocols) to protect data; \n- Multifactor authentication (MFA) is required for remote access; \n- Device security, including up-to-date software and operating systems, antivirus software, and enabled firewalls are utilised for the remote access; \n- All remote access is undertaken within the scope of the organisation’s DSPT (or other security arrangements as per this DSA) and complies with the organisation’s remote access policy. \n\nThe above applies in addition to any condition set out elsewhere within the DSA (e.g. who may carry out processing, and for what purpose). \n\nRemote processing will be from secure locations within England.",
+     "commercial": "No",
+     "controller_basis": "Joint Data Controller",
+     "controllers": [
+      "LONDON SCHOOL OF HYGIENE AND TROPICAL MEDICINE",
+      "THE ROYAL MARSDEN NHS FOUNDATION TRUST"
+     ],
+     "datasets": [
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "Cancer Waiting Times (CWT) Data Set",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "Civil Registrations of Death",
+       "sensitivity": "Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "Diagnostic Imaging Data Set (DID)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "Hospital Episode Statistics Admitted Patient Care (HES APC)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "Hospital Episode Statistics Outpatients (HES OP)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "System Access",
+       "legal_basis": "Health and Social Care Act 2012 – s261(2)(a)",
+       "name": "NDRS Cancer Consolidated Data Set",
+       "sensitivity": "Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      }
+     ],
+     "end_date": "2028-10-28",
+     "expected_benefits": "The findings of this research study are expected to contribute to evidence-based decision-making for policy-makers, local decision-makers such as doctors, and patients to inform best practice to improve the care, treatment and experience of health care users relevant to the subject matter of the study. \n\nThe prognostic risk stratification model is expected to identify improvement opportunities which the client may then exploit by making changes to systems, processes, resources or infrastructure in order to improve patient experience and patient care. \n\nThe use of the data could:  \n- help the system to better understand the health and care needs of populations.  \n- lead to the identification or improvement of treatments or interventions, or health and care system design to improve health and care outcomes or experience. \n- advance understanding of regional and national trends in health and social care needs. \n- advance understanding of the need for, or effectiveness of, preventative health and care measures for particular populations or conditions such as head and neck cancer. \n- inform planning health services and programmes, for example to improve equity of access, experience and outcomes. \n- inform decisions on how to effectively allocate and evaluate funding according to health needs. \n- support knowledge creation or exploratory research (and the innovations and developments that might result from that exploratory work).",
+     "expected_output": "The expected outputs of the processing will be: \n- Six peer-reviewed publications - \n  - Description of patients who are referred with suspected head-and-neck cancer and patients with confirmed head-and-neck cancer \n  - Development of a “typology” of the diagnostic pathway for head-and-neck cancer \n  - Geographic variation (e.g., among the 21 NHS Cancer Alliances) in the referral and diagnostic rates of patients with suspected HNC \n  - Development of a prognostic model that can predict the probability of a cancer diagnosis in patients referred with suspected HNC \n - Long-term costs and outcomes analysis following referral for suspected head-and-neck cancer \n  - Cost-effectiveness analysis of the EVEREST-HN pathway. \n\nThe outputs will not contain NHS England Data and will only contain aggregated information with small numbers suppressed as appropriate in line with the relevant disclosure rules for the dataset(s) from which the information was derived. \n\nThe outputs will be communicated to relevant recipients through the following dissemination channels:  \n- Journals \n- Workshops involving patient-facing groups, including Macmillan, Head & Neck Cancer UK and MakeSenseCampaign. \n- Direct bilateral engagement with cancer charities and cancer care providers. \n- Presentation at international scientific meetings and to professional organisation where Posters are expected to be displayed. \n- Patient Information leaflets available at the study website. Lay summaries will be produced in a number of formats, including interactive outputs on the web, video summaries, interpretative blogs, and short summaries using infographic approaches. \n- Public promotion of the research. London School of Hygiene and Tropical Medicine will disseminate the outputs to patients/public via the national press and public engagement meetings and engage with patient-facing groups, including Macmillan, Head & Neck Cancer UK and MakeSenseCampaign. \n- Reports aimed at ICBs and Cancer Alliances.",
+     "objective": "The Data will be used for the purpose of a research project:  \nEVolution of a patiEnt-REported symptom-based risk stratification sySTem to redesign the suspected headand-neck cancer referral pathway (EVEREST)) \n\nThe Primary Objective is: \n\nTo get a better understanding of which patient characteristics, available in national routinely collected electronic data are associated with the probability that patients referred because of suspected head and neck cancer will receive a head-and-neck cancer diagnosis. \n\nThere are a number of work packages designed to achieve this objective, the work packages associated with this request are: \n\nWork Package 3: To use data from routinely collected electronic health records, linked at the patient level, to describe the suspected head-and-neck population and their diagnostic pathway, including regional variations, and provide prognostic information for WP4 and 6.\n\nWork Package 6: To develop a cost-effectiveness model of head-and-neck cancer diagnosis and treatment and to evaluate the cost-effectiveness of the new EVEREST-HN pathway. \n\nThere will be no requirement and no attempt to identify specific individuals from the data. \n\nThere is a potential commercial benefit to the whole programme of research, however for the work packages listed within the DSA, there is no direct commercial benefit to this application. There is defined public benefit to this research.",
+     "organisation": "LONDON SCHOOL OF HYGIENE AND TROPICAL MEDICINE",
+     "organisation_type": "Research",
+     "start_date": "2026-10-29",
+     "sublicensing": "No",
+     "title": "EVolution of a patiEnt-REported symptom-based risk stratification sySTem to redesign the suspected Head and Neck cancer referral pathway (EVERESTHN)",
+     "yielded_benefits": "Yielded Benefits is not a requirement for new applications."
+    }
+   ],
+   "version": "0.10"
+  }
+ ]
+}

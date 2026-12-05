@@ -2094,6 +2094,144 @@
     }
    ],
    "version": "4.2"
+  },
+  {
+   "reference": "DARS-NIC-213403-P3R8Q-v5.5",
+   "states": [
+    {
+     "activities": "No data flows into NHS England DARS under this Agreement.\n\nUnder the sub licence arrangements which this Agreement will permit, NHS trusts will have access to the following data; \n\nConsultants and speciality grade doctors will access the NCIP Product with role-based access controls (RBAC) under a sub licencing arrangement. \n*HES - including Consultant code \n*Patient Reported Outcome Measures (PROMS) \n*HES-Civil registration data \n*SUS PbR\n*DIDS \n*Theatres data \n\nAll of the above datasets are disseminated under partner Data Sharing Agreement DARS-NIC-15814-C6W9R. The datasets above are not linked with any other datasets.\n\nThe NCIP product will be securely provided over the web, where users will require username and password to access. All patient level pseudonymised HES data will be held within NHSE secure servers, whereas aggregate activity data (e.g. number of procedures, number of re admissions within 30 days) at consultant and speciality grade doctor level will be held in the Azure Cloud under contract with NHSE Only Aggregated data with small number suppression will be held in the Azure Cloud. \n\nData presented via the NCIP product will include pseudonymised record level data as well as aggregate data (without small numbers suppression in line with the exception agreed for the Getting It Right First Time (GIRFT) programme). Access to data held in the NCIP product will be provided in accordance with sign up to terms of conditions of use for accessing NCIP (flow down NHSE DARS requirements) and under a sub licence arrangement with trusts. \n\nAccess levels of data will be in accordance with the sub licence each Trust signs up to; Consultants and speciality grade doctors will have access to Trust level dashboards (where their Designated Body is the subject) in addition to their personal dashboards, where the Consultant and speciality grade doctor is the subject. Consultants and speciality grade doctors will not be able to access other Consultants and speciality grade doctor dashboards. \nConsultants and speciality grade doctors will be able to access pseudonymised patient data related to the numerator and denominator values displayed in their own Consultant and speciality grade doctor dashboards; and in the Unit level dashboards to which they have access. Consultants and speciality grade doctors will not be able to identify other consultants and speciality grade doctors in the dashboards. \nConsultants and speciality grade doctors will be able to identify other consultants and speciality grade doctor in the pseudonymised patient data only where there are other episodes in index spells attributed to the consultant and speciality grade doctor in question. \n\nThe NCIP portal system itself is linked to a daily electronic staff record (ESR) feed from trusts, approved by the trust's Medical Director, Information Governance team and ESR leads to validate a consultant's access to the NCIP tool, via confirmation that they are employed at a designated trust. This enables removal of their access should they leave, and ensures they are only able to access procedure dashboards at their employing trust.\n\nFor the purpose of this agreement Consultants and specialty grade doctors are defined as; A senior medical practitioner who is appointed to their role by an NHS Trust. A Medical Practitioner is;\n“Medical Practitioner” means a person who- \n- is included in the register of medical practitioners referred to in section 2 of the Medical Act 1983; \n- holds a licence to practise under that Act; and\n- is employed or otherwise engaged by the Trust to provide healthcare services under the NHS. \n\nAll organisations party to this agreement must comply with the Data Sharing Framework Contract requirements, including those regarding the use (and purposes of that use) by Personnel͛ (as defined within the Data Sharing Framework Contract i.e. employees, agents and contractors of the Data Recipient who may have access to that data). Flow down terms of the DSFC will be included in the sub licence for NCIP.",
+     "commercial": "No",
+     "controller_basis": "Sole Data Controller",
+     "controllers": [
+      "NHS ENGLAND - X24"
+     ],
+     "datasets": [
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Bridge file: Hospital Episode Statistics to Diagnostic Imaging Dataset",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Civil Registrations of Death - Secondary Care Cut",
+       "sensitivity": "Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Diagnostic Imaging Data Set (DID)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Hospital Episode Statistics Accident and Emergency (HES A and E)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Hospital Episode Statistics Admitted Patient Care (HES APC)",
+       "sensitivity": "Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Hospital Episode Statistics Critical Care (HES Critical Care)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Hospital Episode Statistics Outpatients (HES OP)",
+       "sensitivity": "Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "One-Off",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "NCIP Theatre Data Set Discovery Project",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "One-Off",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "NCIP Theatre Data Set Discovery Project Bridging File",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Patient Reported Outcome Measures (Linkable to HES)",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Secondary Uses Service Payment By Results Accident & Emergency",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Secondary Uses Service Payment By Results Episodes",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Secondary Uses Service Payment By Results Outpatients",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      },
+      {
+       "confidentiality": "Does not include the flow of confidential data",
+       "frequency": "Ongoing",
+       "legal_basis": "Health and Social Care Act 2012 - s261 - 'Other dissemination of information'",
+       "name": "Secondary Uses Service Payment By Results Spells",
+       "sensitivity": "Non-Sensitive",
+       "type_of_data": "Anonymised - ICO Code Compliant"
+      }
+     ],
+     "end_date": "2043-03-31",
+     "expected_benefits": "The benefits that the NCIP product will provide is to improve patient care through learning generated from the provision of individual and unit level activity and outcomes data to NHS consultants and speciality grade doctors in England. The product will provide data to individual consultants and speciality grade doctors for personal development, professional appraisal and improvements/learning. Supporting the Responsible Officer to discharge statutory duties for having oversight of a Consultant's and speciality grade doctor’s whole practice. The product will ensure the trust Medical Director has a view of all activity within their trust and identity areas of required improvements.",
+     "expected_output": "Data is used to develop the NCIP product. Providing Consultant and speciality grade doctor level activity data to individual Consultants and speciality grade doctors. The rationale of sharing at this level is to support Consultant and speciality grade doctor appraisals and clinical improvements/outcomes.\n\nThe NCIP programme was initiated to support NHS consultants with learning and continuous self-development of their practice. The programme has worked closely with consultant surgeons, GIRFT clinical leads and Speciality Associations, to build on content already generated by GIRFT, to develop specialty specific procedure groups and metrics that are relevant at clinician level. \n\nThe metrics are surfaced through a secure online portal that enables consultants to analyse and compare their clinical activity and patient outcomes against local and national benchmarks, with the aim of delivering improved patient care. \n\nThe NCIP portal provides access to individual’s outcomes data and unit-level data across a range of surgical specialities. NCIP also allows users to drill-down to individual patient-level information via pseudonymised patient records to allow for full interrogation of consultant-level outcomes-data, which is complementary to the benefits of GIRFT.\n\nNHSE will retain the Intellectual Property Rights to any works derived from or including the production of the National Tariff, PLICS, GIRFT data packs, NCIP product and Model Hospital Dashboard outputs.",
+     "objective": "NHS Improvement (NHSI) launched on 1 April 2016 and was the operational name for the organisation that brought together Monitor and the NHS Trust Development Authority (TDA) plus a number of other teams.  NHSI and TDA merged with NHS England in July 2022.\n\nThis amended Agreement covers the provision of data from NHS England Data Access Request Services (DARS) to NHS England (NHSE) as sole controller.  (Previously Monitor and NHS TDA) NHSE are an operational partner in delivery of the Portal to the NHS.\n\nArticle 6(1)(e) is being used as the GDPR legal basis for processing. NHS England is a public authority. The Data Protection Act 2018 s7(1)(a) defines public bodies for the purpose of the GDPR as a public authority as defined by the Freedom of Information Act 2000. The FOI Act 2000 Part 1, section 3 (1)(a)(i) specifies that a public authority means any body which is listed in Schedule 1. Schedule 1 of the FOI Act 2000 lists special health authorities as public authorities; (NHS England is a statutory body under the Health and Social Care Act 2012. \n\nGDPR Article 9(2)(h) is also being relied upon: Processing is necessary for the purposes of preventive or occupational medicine, for the assessment of the working capacity of the employee, medical diagnosis, the provision of health or social care or treatment or the management of health or social care systems and services on the basis of Union or Member State law or pursuant to contract with a health professional and subject to the conditions and safeguards referred to in paragraph 3.\n-The data are required for the purpose of commissioning.\n-The data required by the data controllers is the least intrusive to the data subject possible to be able to conduct their functions.\n-The data required for commissioning purposes is pseudonymised by NHS Digital to minimise the risk of identification.\n\nAs such, NHSE is responsible, among other things, for the oversight of NHS trusts, NHS foundation trusts and independent providers. \n\nNHSE requires access to the following data sets as part of this request; \n*Hospital Episode Statistics (HES) including Consultant code \n*Patient Reported Outcome Measures (PROMS) \n*HES- Civil registration of deaths linked data \n*SUS PbR\n*DIDS\n*Theatre data set (discovery collection) \n\nOnly data for care and treatment in English hospitals is required under this Agreement. \n\nNCIP is keen to use the civil registration of death data to measure mortality following procedures. The key data fields for this purpose are date of death and cause of death. The NCIP programme is a quality improvement tool allowing consultants to ‘drill down’ into mortality within 90 days of procedure as part of regular review of their own practice and outcomes. \n\nOne of the key clinical quality metrics is death following surgical procedures. The programme uses HES data to calculate a number of clinical quality indicators, including in-hospital mortality. PROMS data is necessary to support ongoing discovery for improving consultant performance. DIDS data is necessary to support ongoing discovery for improving consultant attribution. SUS PbR is necessary to provide additional patient outcomes detail for both inpatients and outpatients which supports the overall purpose of the quality improvement tool. \n\nThe data years requested are required to provide trend data, for example, five or ten year survival statistics, or consultant/ procedure improvements from a point in time when practice/ pathway is changed.\n\nNHSE will ensure that suitable controls are in place such that the data is used by the trust solely in line with the purposes set out within the agreement. . \n\nThe National Consultant Information Programme (NCIP) delivers a secure online portal platform. Consultants will use the platform for the purposes of supporting improvements in the clinical quality of healthcare services provided by the NHS in England in order to bring about improvements in clinical outcomes for persons in receipt of such services.  In particular in support of personal development; in particular, professional appraisal.\n\nNCIP operates under the statutory improvement functions of NHSE, which is a central part of the NHS Long Term Plan. The NCIP product will feature a series of activity-specific dashboards and metrics. Those with access will be able to drill through the dashboards to the underlying pseudonymised record level data. Consultants and speciality grade doctors will have access to dashboards that describe their personal activity and the unit level activity of their designated organisation (where the designated organisation is an NHS Trust). A Consultant’s or speciality grade doctor’s access to the product will be subject to the approval of the Medical Director (or persons working on their behalf) at their NHS Designated Organisation.\n\nSpecific to the theatre data set discovery this data is being collected under a Mandatory Request to NHS England DARS. The request is for NHS England DARS to establish and operate an information system for the collection and analysis of theatre data from between five and seven NHS Foundation Trusts (discovery sites) in support of the NCIP. \nThe purpose of requesting NHSE DARS to establish the NCIP Theatre Data Set Discovery Information System is to enable NHSE to assess the potential of theatre data to enhance the attribution of surgical activity to consultants, as recorded in Hospital Episode Statistics (HES) Admitted Patient Care (APC) data, and to explore potential other uses of the data (e.g. unit-level productivity measurement) with a view to developing a national theatre data set. \nInaccurate attribution of existing activity data to consultants is a risk to the success of NCIP.\n\nThe data will be collected in a form which identifies individual patients and associated information about their health care. This will therefore be patient level data sourced from local theatre systems within NHS trusts. The data will be disseminated to NHSE once it has been collected by NHSE DARS as part of the data set discovery project. The flow of data will be limited by the duration of the Discovery project; i.e. the Discovery project will not support an on-going flow of theatre data.\n\nThis information is necessary to enable data linkage to HES APC data at procedure level and for NHSE to share the relevant activity data with the consultants concerned. The collection also identifies the surgeons and anaesthetists involved. Clinicians will be identified in Theatre data using a combination of GMC number, local identifier and name. \n\nThere are no intended publications of the Theatre Data Set Discovery collection.\n\nThe data sourced from NHSE DARS under this agreement will also be used by the NCIP development team for validation and development of NCIP algorithms. This will involve a trust consultant (involved in the development of NCIP) sharing with NHSE analysts a sub-set of trust held data related to a specific procedure, this will be cross referenced to HES data and any inaccuracies shared back with the consultant who is directly involved in the delivery of the patient’s direct care. This will generally include aggregate level figures with small numbers suppressed but could include a set of procedure codes. This activity is critical to developing accurate content, be it aggregations of activity or metrics that are applied to those activities.",
+     "organisation": "NHS ENGLAND - X24",
+     "organisation_type": "Agency/Public Body",
+     "start_date": "2023-03-30",
+     "sublicensing": "Yes",
+     "title": "NHS Improvement - National Consultant Information Programme (NCIP)",
+     "yielded_benefits": "Based on the rollout of the NCIP Portal to NHS Trusts so far, a number of benefits have already been reported, such as: \n• Giving consultants an opportunity to reflect and refine their practice by highlighting potentially unnecessary procedures. \n• Enabling consultants to generate reports from the unbiased, independently collected data with the data being generated rapidly saving consultant time. \n• The ability to compare local practice with national performance by reference to best practice, leading to improvements in patient pathways. \n\nThe success of 'early adopter' NHS trusts is being built upon through onboarding more trusts and more specialties. Assessment from consultants who have been given access to their outcome data has confirmed the tool has been particularly beneficial in: \n• Mortality and morbidity meetings. \n• Driving quality improvement. \n• Appraisal and revalidation."
+    }
+   ],
+   "version": "5.5"
   }
  ]
 }
