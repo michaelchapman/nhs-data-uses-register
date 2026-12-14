@@ -10,9 +10,14 @@
   <div class="field">
     <label for="q">Search agreements</label>
     <input type="search" id="q" name="q" data-filter-text autocomplete="off" aria-describedby="q-hint"
-           placeholder="e.g. cancer, Kings College, HES">
+           placeholder="e.g. GP records, cancer, Kings College">
     <p class="hint" id="q-hint">Searches the title, reference, organisation, datasets and the purpose of each agreement. Words under four letters match whole words; longer words also match the start of a word, so “pharma” finds “pharmaceutical”.</p>
   </div>
+  {# The answer to a search comes before the filters that refine it: the
+     organisations and datasets it names, and how many agreements it found. #}
+  <div class="name-matches" data-name-matches data-names="{{ meta.base_path }}/search/{{ meta.edition }}/names.json" data-base="{{ meta.base_path }}" hidden></div>
+  <p class="result-count" role="status" data-filter-count>Showing all {{ stats.agreements|commas }} agreements.</p>
+  <p class="hint" data-results-link><a href="#agreements-table">Go to the agreements</a></p>
   {# The rest fold away behind a button on a phone (assets/filter.js), where
      they would otherwise fill two screens before the first agreement. #}
   <div class="filter-more" id="agreement-filters" data-filter-more>
@@ -67,9 +72,7 @@
   </div>
 </form>
 
-<div class="name-matches" data-name-matches data-names="{{ meta.base_path }}/search/{{ meta.edition }}/names.json" data-base="{{ meta.base_path }}" hidden></div>
-<p class="result-count" role="status" data-filter-count>Showing all {{ stats.agreements|commas }} agreements.</p>
-<p class="hint">Newest first, by when the latest version of each agreement started. "Since" is the earliest date the registers give for an agreement: its first version's start{% if earlier_only %}, or the first <a href="{{ meta.base_path }}/about/#earlier-registers">earlier release register</a> listing data released under it{% endif %}. Select a column heading to sort by it.</p>
+<p class="hint">Newest first, by when the latest version of each agreement started, or best match first after a search. "Since" is the earliest date the registers give for an agreement: its first version's start{% if earlier_only %}, or the first <a href="{{ meta.base_path }}/about/#earlier-registers">earlier release register</a> listing data released under it{% endif %}. Select a column heading to sort by it.</p>
 {% include "_release-scope.html" %}
 
 <div class="table-scroll">

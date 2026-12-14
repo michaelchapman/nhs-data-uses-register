@@ -48,16 +48,78 @@ def words(text: str) -> set[str]:
     return set(WORD.findall(APOSTROPHES.sub("", text).lower()))
 
 
-def agreement_text(agreement: dict) -> str:
+def heading_text(agreement: dict) -> str:
+    """What a list of agreements shows for each one: a match here is visible in the row."""
+    return " ".join([agreement["title"], agreement["base_reference"], agreement["organisation"], *agreement["dataset_names"]])
+
+
+def prose_text(agreement: dict) -> str:
     latest = agreement["latest"]
-    return " ".join(
-        [agreement["title"], agreement["base_reference"], agreement["organisation"], *agreement["dataset_names"]]
-        + [latest.get(field) or "" for field in PROSE_FIELDS]
-    )
+    return " ".join(latest.get(field) or "" for field in PROSE_FIELDS)
 
 
-def build_index(agreements: list[dict]) -> dict[str, dict[str, str]]:
-    """`{first character: {word: postings}}` for `agreements`, in list order.
+def agreement_text(agreement: dict) -> str:
+    return heading_text(agreement) + " " + prose_text(agreement)
+
+
+# Purpose text often lists what the data may not be used for ("The Data will
+# not be used for: - Marketing, sales or insurance purposes"). A search for
+# "insurance" should not read those as uses, so words found only in such a
+# passage are indexed apart, and the search ranks and labels them.
+NEGATION = re.compile(
+    r"\b(?:not|never|cannot|cant|wont|nor)\b[^.\n]{0,40}?\b"
+    r"(?:used|shared|sold|disclosed|provide|provided|passed|made available|accessed|transferred|processed)\b",
+    re.IGNORECASE,
+)
+
+
+def negated_spans(text: str) -> list[tuple[int, int]]:
+    """Character ranges of `text` that say what the data will not be used for.
+
+    A negation whose line ends in a colon introduces a list, which runs to the
+    next blank line; otherwise the span ends with the sentence.
+    """
+    spans = []
+    for match in NEGATION.finditer(text):
+        line_end = text.find("\n", match.end())
+        line_end = len(text) if line_end == -1 else line_end
+        rest = text[match.end():line_end]
+        if rest.rstrip().endswith(":") and "." not in rest:
+            blank = re.compile(r"\n\s*\n").search(text, line_end)
+            end = blank.start() if blank else len(text)
+        else:
+            stop = re.compile(r"[.;](?:\s|$)|\n").search(text, match.end())
+            end = stop.start() if stop else len(text)
+        spans.append((match.start(), end))
+    return spans
+
+
+def negated_words(text: str) -> set[str]:
+    """Words of `text` that appear only inside passages saying what the data
+    will not be used for."""
+    spans = negated_spans(text)
+    if not spans:
+        return set()
+    inside, outside, last = [], [], 0
+    for start, end in spans:
+        if start < last:
+            start = last
+        outside.append(text[last:start])
+        inside.append(text[start:end])
+        last = max(last, end)
+    outside.append(text[last:])
+    return words(" ".join(inside)) - words(" ".join(outside))
+
+
+def build_index(agreements: list[dict]) -> dict[str, dict[str, dict[str, str]]]:
+    """`{first character: {"words", "heading", "negated": {word: postings}}}`
+    for `agreements`, in list order.
+
+    `words` is every agreement using the word anywhere searched. `heading` is
+    those using it in what a row shows (title, reference, organisation,
+    datasets), so the search can put them first. `negated` is those using it
+    only in a passage saying what the data will not be used for, which the
+    search puts last and labels.
 
     An agreement is numbered by its position in `agreements`, which is the
     order the agreements table is rendered in; each row carries its number.
@@ -74,16 +136,29 @@ def build_index(agreements: list[dict]) -> dict[str, dict[str, str]]:
     acronyms = {m.group(1).lower() for text in texts for m in ACRONYM_PLURAL.finditer(text)}
 
     postings: dict[str, list[int]] = {}
+    heading: dict[str, list[int]] = {}
+    negated: dict[str, list[int]] = {}
     for number, text in enumerate(texts):
         found = words(text)
         found |= {m.group(1).lower() for m in ACRONYM_PLURAL.finditer(text)}
         found |= {m.group(1).lower() + "s" for m in ACRONYM.finditer(text) if m.group(1).lower() in acronyms}
         for word in found:
             postings.setdefault(word, []).append(number)
+        shown = words(APOSTROPHES.sub("", heading_text(agreements[number])))
+        for word in shown:
+            heading.setdefault(word, []).append(number)
+        for word in negated_words(APOSTROPHES.sub("", prose_text(agreements[number]))) - shown:
+            negated.setdefault(word, []).append(number)
 
-    shards: dict[str, dict[str, str]] = {}
+    total = len(agreements)
+    shards: dict[str, dict[str, dict[str, str]]] = {}
     for word in sorted(postings):
-        shards.setdefault(word[0], {})[word] = encode(postings[word], len(agreements))
+        shard = shards.setdefault(word[0], {"words": {}, "heading": {}, "negated": {}})
+        shard["words"][word] = encode(postings[word], total)
+        if word in heading:
+            shard["heading"][word] = encode(heading[word], total)
+        if word in negated:
+            shard["negated"][word] = encode(negated[word], total)
     return shards
 
 
@@ -128,17 +203,47 @@ def write_index(agreements: list[dict], directory: Path) -> int:
     shards = build_index(agreements)
     for key, entries in shards.items():
         (directory / f"{key}.json").write_text(
-            json.dumps({"agreements": len(agreements), "words": entries}, separators=(",", ":")),
+            json.dumps({"agreements": len(agreements), **entries}, separators=(",", ":")),
             encoding="utf-8",
         )
     return len(shards)
 
 
+# Everyday words for the datasets people most often ask about, so a search
+# for "GP records" or "A&E" also leads to the dataset pages the register
+# names in its own terms. Matched against each dataset's name; the terms are
+# searched, not shown.
+LAY_TERMS: list[tuple[re.Pattern, list[str]]] = [
+    (re.compile(r"general practice extraction|^gpes ", re.I), ["GP records", "GP data", "general practice", "family doctor"]),
+    (re.compile(r"medicines dispensed", re.I), ["prescriptions", "prescribing", "pharmacy", "medicines"]),
+    (re.compile(r"hospital episode statistics admitted", re.I), ["hospital records", "hospital admissions", "inpatient"]),
+    (re.compile(r"hospital episode statistics outpatients", re.I), ["hospital records", "outpatient appointments"]),
+    (re.compile(r"hospital episode statistics critical care", re.I), ["hospital records", "intensive care"]),
+    (re.compile(r"hospital episode statistics accident|^emergency care data set", re.I), ["A&E", "emergency department", "casualty", "hospital records"]),
+    (re.compile(r"^civil registrations? of death", re.I), ["deaths", "death records", "death certificates"]),
+    (re.compile(r"^civil registration - births", re.I), ["births", "birth records"]),
+    (re.compile(r"^mental health (services|minimum|and learning)", re.I), ["mental health records"]),
+    (re.compile(r"psychological therapies", re.I), ["talking therapies", "mental health records"]),
+    (re.compile(r"cancer registration", re.I), ["cancer records", "cancer registry"]),
+    (re.compile(r"maternity services", re.I), ["pregnancy", "maternity records", "births"]),
+    (re.compile(r"^covid-19 vaccination status", re.I), ["vaccinations", "covid vaccine"]),
+    (re.compile(r"^diagnostic imaging data set", re.I), ["scans", "x-rays", "MRI"]),
+    (re.compile(r"^national diabetes audit", re.I), ["diabetes"]),
+    (re.compile(r"^(personal demographic service|demographics)$", re.I), ["NHS number", "addresses", "contact details"]),
+    (re.compile(r"^community services data set", re.I), ["community health services", "district nursing"]),
+    (re.compile(r"^adult social care$", re.I), ["social care"]),
+]
+
+
+def lay_terms(name: str) -> list[str]:
+    return [term for pattern, terms in LAY_TERMS if pattern.search(name) for term in terms]
+
+
 def names(organisations: list[dict], datasets: list[dict], dataset_groups: list[dict]) -> dict:
     """The organisation and dataset names a search is also matched against.
 
-    Each entry is `[name, slug, agreements, other names, controller of, last listed]`,
-    busiest first. Other names are the spellings merged onto the page, so
+    Each entry is `[name, slug, agreements, other names, controller of, last
+    listed, everyday terms]`, busiest first. Other names are the spellings merged onto the page, so
     "Addenbrooke's Hospital" finds Cambridge University Hospitals. `agreements`
     counts those the organisation applied for; `controller of` those naming it
     only as a data controller, which is all some organisations have. `last
@@ -146,7 +251,7 @@ def names(organisations: list[dict], datasets: list[dict], dataset_groups: list[
     named it ("January 2023"), and empty otherwise; such a page's agreements
     are not counted, and it comes last.
     """
-    def entries(pages: list[dict], others) -> list[list]:
+    def entries(pages: list[dict], others, lay=lambda page: []) -> list[list]:
         rows = []
         for page in pages:
             name = display_name(page["name"])
@@ -156,6 +261,7 @@ def names(organisations: list[dict], datasets: list[dict], dataset_groups: list[
                 name, page["slug"], 0 if gone else page["agreement_count"], other,
                 0 if gone else len(page.get("controller_agreements") or []),
                 sources.edition_label(gone["last_edition"]) if gone else "",
+                lay(page),
             ])
         return sorted(rows, key=lambda row: (bool(row[5]), -row[2], -row[4], row[0].lower()))
 
@@ -166,7 +272,11 @@ def names(organisations: list[dict], datasets: list[dict], dataset_groups: list[
         variants.setdefault(slugify(group["canonical"]), []).extend(group.get("variants", []))
     return {
         "organisations": entries(organisations, lambda o: o.get("known_as") or []),
-        "datasets": entries(datasets, lambda d: [*variants.get(d["slug"], []), *d.get("known_as", [])]),
+        "datasets": entries(
+            datasets,
+            lambda d: [*variants.get(d["slug"], []), *d.get("known_as", [])],
+            lambda d: lay_terms(display_name(d["name"])),
+        ),
     }
 
 

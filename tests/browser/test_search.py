@@ -116,6 +116,36 @@ class Search(unittest.TestCase):
         self.assertRegex(self.status(page), r"^Showing [\d,]+ of ")
         self.assertGreater(page.locator("#agreements-table tbody tr").filter(visible=True).count(), 0)
 
+    def test_a_search_puts_the_best_matches_first_and_says_why(self):
+        # "data" is in nearly every title and purpose text, so both kinds of
+        # match are on the list: those in what the row shows come first.
+        page = self.search("data", field=False, url="/agreements/?q=data&active=all")
+        self.assertIn("Best matches first", self.status(page))
+        ranks = page.eval_on_selector_all(
+            "#agreements-table tbody tr:not([hidden])", "rows => rows.map(r => +r.dataset.rank)")
+        self.assertEqual(ranks, sorted(ranks))
+        self.assertIn(0, ranks)
+        self.assertIn(1, ranks)
+        note = page.locator("tr:not([hidden]) .match-note").first.inner_text()
+        self.assertEqual(note, "Found in the purpose text")
+
+    def test_a_word_only_in_excluded_uses_is_labelled(self):
+        page = self.search("", field=False, url="/agreements/?q=marketing&active=all")
+        notes = page.locator("tr:not([hidden]) .match-note.is-negated")
+        self.assertGreater(notes.count(), 0)
+        self.assertIn("will not be used for", notes.first.inner_text())
+        ranks = page.eval_on_selector_all(
+            "#agreements-table tbody tr:not([hidden])", "rows => rows.map(r => +r.dataset.rank)")
+        self.assertEqual(ranks[-1], 2)
+
+    def test_everyday_words_lead_to_the_datasets(self):
+        page = self.search("who has my GP records")
+        page.wait_for_selector("[data-name-matches]:not([hidden])")
+        self.assertIn("General Practice Extraction Service", page.locator("[data-name-matches]").inner_text())
+        page = self.search("A&E")
+        page.wait_for_selector("[data-name-matches]:not([hidden])")
+        self.assertIn("Emergency Care Data Set", page.locator("[data-name-matches]").inner_text())
+
     def test_nonsense_finds_nothing_and_says_so(self):
         page = self.search("zzqxjv")
         self.assertIn("No agreements match", self.status(page))

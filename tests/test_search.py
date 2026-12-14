@@ -23,7 +23,7 @@ def agreement(objective="", title="A study", organisation="University of Example
 
 def found(agreements, word):
     """The numbers of the agreements indexed under exactly `word`."""
-    postings = search.build_index(agreements).get(word[0], {}).get(word)
+    postings = search.build_index(agreements).get(word[0], {}).get("words", {}).get(word)
     return search.decode(postings) if postings else []
 
 
@@ -134,14 +134,46 @@ class Names(unittest.TestCase):
         groups = [{"canonical": "MSDS v1.5", "variants": ["Maternity Services Data Set v1.5"]}]
         names = search.names(organisations, datasets, groups)
         self.assertEqual(names["organisations"], [
-            ["Cambridge University Hospitals NHS Foundation Trust", "cuh", 9, ["Addenbrooke's Hospital"], 0, ""],
-            ["Small Trust", "small-trust", 1, [], 0, ""],
+            ["Cambridge University Hospitals NHS Foundation Trust", "cuh", 9, ["Addenbrooke's Hospital"], 0, "", []],
+            ["Small Trust", "small-trust", 1, [], 0, "", []],
             # Still in the register, but only as a data controller.
-            ["Controller Ltd", "controller-ltd", 0, [], 1, ""],
+            ["Controller Ltd", "controller-ltd", 0, [], 1, "", []],
             # No longer in the register: none of its agreements is counted.
-            ["Gone Ltd", "gone-ltd", 0, [], 0, "January 2023"],
+            ["Gone Ltd", "gone-ltd", 0, [], 0, "January 2023", []],
         ])
-        self.assertEqual(names["datasets"], [["MSDS v1.5", "msds-v1-5", 3, ["Maternity Services Data Set v1.5"], 0, ""]])
+        self.assertEqual(names["datasets"], [["MSDS v1.5", "msds-v1-5", 3, ["Maternity Services Data Set v1.5"], 0, "", []]])
+
+    def test_words_only_in_a_list_of_excluded_uses_are_indexed_as_negated(self):
+        text = (
+            "Researchers study heart disease. The Data will not be used for: \n"
+            "- Requests from pharmaceutical, tobacco and insurance companies \n"
+            "- Marketing\n\nResearchers may link records. Data will not be sold to anyone."
+        )
+        negated = search.negated_words(text)
+        self.assertLessEqual({"insurance", "tobacco", "marketing", "sold", "anyone"}, negated)
+        # Words also used outside the excluded passages are ordinary matches.
+        self.assertNotIn("researchers", negated)
+        self.assertNotIn("data", negated)
+
+    def test_the_index_marks_heading_and_negated_matches(self):
+        agreements = [
+            {"title": "Insurance claims study", "base_reference": "DARS-NIC-1", "organisation": "Uni",
+             "dataset_names": ["HES"], "latest": {"objective": "About insurance."}},
+            {"title": "Heart study", "base_reference": "DARS-NIC-2", "organisation": "Uni",
+             "dataset_names": ["HES"], "latest": {"objective": "Data will not be used for insurance purposes."}},
+        ]
+        shard = search.build_index(agreements)["i"]
+        self.assertEqual(search.decode(shard["words"]["insurance"]), [0, 1])
+        self.assertEqual(search.decode(shard["heading"]["insurance"]), [0])
+        self.assertEqual(search.decode(shard["negated"]["insurance"]), [1])
+
+    def test_everyday_terms_lead_to_the_register_dataset_names(self):
+        self.assertIn("GP records", search.lay_terms(
+            "COVID-19 General Practice Extraction Service (GPES) Data for Pandemic Planning and Research (GDPPR)"))
+        self.assertIn("A&E", search.lay_terms("Emergency Care Data Set (ECDS)"))
+        self.assertEqual(search.lay_terms("Civil Registrations of Death - Secondary Care Cut"),
+                         ["deaths", "death records", "death certificates"])
+        self.assertEqual(search.lay_terms("Bridge file: Hospital Episode Statistics to Mental Health Minimum Data Set"), [])
 
     def test_the_build_writes_names_beside_the_word_index(self):
         with dataset_aliases(), tempfile.TemporaryDirectory() as directory:

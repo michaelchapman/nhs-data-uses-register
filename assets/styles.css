@@ -267,6 +267,9 @@ p, li { max-width: 68ch; }
   .data-table.stack .nowrap { white-space: normal; }
 }
 .ref, .ref-cell { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; font-weight: 400; color: var(--ink-muted); }
+/* Why a search found an agreement, when the reason isn't in the row (assets/filter.js). */
+.match-note { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: var(--ink-muted); }
+.match-note.is-negated { padding: 0 0.25rem; background: var(--tag-amended-bg); color: var(--tag-amended-ink); display: inline-block; }
 
 /* Filters ----------------------------------------------------------------- */
 

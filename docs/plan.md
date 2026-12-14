@@ -455,3 +455,26 @@ All four steps (`pipeline/search.py`, `assets/filter.js`,
    was a text fragment (`#:~:text=`), but that matches whole words only, so it
    could not show "pharmaceutical" for "pharma", and a page cannot read it to
    open a collapsed section in every browser.
+5. **Best matches first, and a reason on each row** (December 2026, after
+   the information design review). Each shard also lists, per word, the
+   agreements using it in what a row shows (`heading`: title, reference,
+   organisation, datasets) and those using it only in a passage saying what
+   the data will not be used for (`negated`: "The Data will not be used for:
+   - Marketing, sales or insurance purposes"). With a search, rows are ordered
+   heading matches, then purpose-text matches, then negated ones, keeping the
+   page order within each; a column sort the reader chose wins. Rows found
+   only in the purpose text say so under the title, and negated ones say
+   "Only mentioned as something the data will not be used for". Measured on
+   the December 2026 edition: "insurance" 29 agreements, 11 negated;
+   "marketing" 105, 56 negated. The negation rule (`search.NEGATION`) is a
+   heuristic: a negated verb ("not", "never", "cannot", "nor" within 40
+   characters of "used", "shared", "sold", "provided" and so on) covers the
+   rest of its sentence, or, where its line ends in a colon, the list down to
+   the next blank line. A word also used outside such a passage is an
+   ordinary match.
+6. **Everyday words** (`search.LAY_TERMS`). The organisation and dataset
+   shortcut also matches everyday terms for the datasets people ask about
+   most ("GP records", "A&E", "deaths", "prescriptions"), and the search
+   drops question words ("who has my") unless nothing else is left, and reads
+   "A&E" as "accident emergency" rather than "a" and "e". The shortcut and
+   the result count sit under the search box, above the filters.
