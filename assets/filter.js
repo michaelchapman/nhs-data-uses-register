@@ -24,8 +24,18 @@
   // longer one matches the start of a word, so "pharma" finds "pharmaceutical".
   function searchWords(value) {
     // Split as the index was built: apostrophes dropped, so "king's" is "kings".
-    return (value || "").toLowerCase().replace(/['\u2019]/g, "").match(/[a-z0-9]+/g) || [];
+    // "A&E" would split into "a" and "e", which match nearly everything.
+    var all = (value || "").toLowerCase().replace(/\ba\s*(?:&|and)\s*e\b/g, "accident emergency")
+      .replace(/['\u2019]/g, "").match(/[a-z0-9]+/g) || [];
+    // Words a question carries that say nothing about an agreement ("who has
+    // my GP records?"), dropped unless nothing else is left.
+    var kept = all.filter(function (word) { return !STOP[word]; });
+    return kept.length ? kept : all;
   }
+  var STOP = {};
+  ["who", "whos", "has", "have", "had", "my", "our", "your", "me", "i", "what", "which", "does", "do", "did",
+   "is", "are", "was", "the", "an", "about", "with", "uses", "use", "using", "used", "get", "gets", "access", "accessed"]
+    .forEach(function (word) { STOP[word] = true; });
 
   // "x" and a hexadecimal bitset, or hexadecimal gaps between numbers.
   function decode(postings) {
@@ -42,14 +52,28 @@
     return numbers;
   }
 
-  // The agreement numbers matching one term, as {number: true}.
+  // The agreement numbers matching one term, as {number: kind}: "heading"
+  // where it is in what the row shows (title, organisation, datasets),
+  // "negated" where it is only in a passage saying what the data will not be
+  // used for, and "text" for the rest of the purpose text. A shard holds
+  // `words`, `heading` and `negated`, each {word: postings} (pipeline/search.py).
   function matching(term, shard) {
     var found = {};
-    function add(word) { decode(shard[word]).forEach(function (n) { found[n] = true; }); }
+    var rank = { heading: 0, text: 1, negated: 2 };
+    function add(word) {
+      var heading = {}, negated = {};
+      if (shard.heading && shard.heading[word]) decode(shard.heading[word]).forEach(function (n) { heading[n] = true; });
+      if (shard.negated && shard.negated[word]) decode(shard.negated[word]).forEach(function (n) { negated[n] = true; });
+      decode(shard.words[word]).forEach(function (n) {
+        var kind = heading[n] ? "heading" : negated[n] ? "negated" : "text";
+        // Several words can match one term ("pharma"): the best one counts.
+        if (!found[n] || rank[kind] < rank[found[n]]) found[n] = kind;
+      });
+    }
     if (term.length < 4) {
-      if (Object.prototype.hasOwnProperty.call(shard, term)) add(term);
+      if (Object.prototype.hasOwnProperty.call(shard.words, term)) add(term);
     } else {
-      Object.keys(shard).forEach(function (word) { if (word.lastIndexOf(term, 0) === 0) add(word); });
+      Object.keys(shard.words).forEach(function (word) { if (word.lastIndexOf(term, 0) === 0) add(word); });
     }
     return found;
   }
@@ -81,6 +105,8 @@
         else {
           var other = entry[3].filter(function (name) { return matchesAll(terms, name); })[0];
           if (other) found.push([entry, other]);
+          // Everyday words for a dataset ("GP records") lead to it without a note.
+          else if ((entry[6] || []).some(function (name) { return matchesAll(terms, name); })) found.push([entry, null]);
         }
       });
       if (!found.length) return;
@@ -138,6 +164,30 @@
     var resetLabel = reset ? reset.textContent.trim().toLowerCase() : "";
     var total = rows.length;
     var timer;
+    rows.forEach(function (row, i) { row.dataset.order = i; });
+    var reordered = false;
+    // Whether the reader has sorted a column (the sort is kept in the URL).
+    function sorted() {
+      return tables.some(function (table) { return table.querySelector("th[aria-sort]"); });
+    }
+
+    // Under a row's title, why a search found it when the reason isn't in
+    // what the row shows. The agreement's page highlights the words.
+    function matchNote(row, kind) {
+      var cell = row.querySelector("th");
+      if (!cell) return;
+      var note = cell.querySelector(".match-note");
+      var says = kind === "text" ? "Found in the purpose text"
+        : kind === "negated" ? "Only mentioned as something the data will not be used for" : "";
+      if (!says) { if (note) cell.removeChild(note); return; }
+      if (!note) {
+        note = document.createElement("span");
+        note.className = "match-note";
+        cell.appendChild(note);
+      }
+      note.textContent = says;
+      note.classList.toggle("is-negated", kind === "negated");
+    }
 
     // Filters beyond the search box, folded behind a button on a phone (the
     // stylesheet shows the button, and lets the fold take effect, only there).
@@ -183,14 +233,15 @@
             if (!response.ok) throw new Error(response.status);
             return response.json();
           })
-          .then(function (data) { shards[key] = data.words; })
+          .then(function (data) { shards[key] = { words: data.words || {}, heading: data.heading, negated: data.negated }; })
           .catch(function () { indexFailed = true; });
       }
       return loading[key];
     }
 
-    // Row numbers matching every word searched for, as {number: true}; null to
-    // search `data-search` instead; undefined while files are still loading.
+    // Row numbers matching every word searched for, as {number: kind}, the
+    // kind being the weakest of its words' (see `matching`); null to search
+    // `data-search` instead; undefined while files are still loading.
     function indexed(value) {
       if (indexFailed) return null;
       var words = searchWords(value);
@@ -201,11 +252,14 @@
         Promise.all(missing.map(load)).then(apply);
         return undefined;
       }
+      var rank = { heading: 0, text: 1, negated: 2 };
       return words.reduce(function (found, word) {
         var these = matching(word, shards[word.charAt(0)]);
         if (found === null) return these;
         var both = {};
-        Object.keys(found).forEach(function (n) { if (these[n]) both[n] = true; });
+        Object.keys(found).forEach(function (n) {
+          if (these[n]) both[n] = rank[these[n]] > rank[found[n]] ? these[n] : found[n];
+        });
         return both;
       }, null);
     }
@@ -285,8 +339,10 @@
         var match;
         // A row with no number (an agreement no longer listed) isn't indexed,
         // so it is searched by the text it carries.
+        var kind = null;
         if (hits && row.dataset.i) {
-          match = hits[row.dataset.i] === true;
+          kind = hits[row.dataset.i] || null;
+          match = !!kind;
         } else {
           var haystack = row.dataset.search || row.textContent.toLowerCase();
           match = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
@@ -320,9 +376,28 @@
         }
 
         row.hidden = !match;
+        row.dataset.rank = kind === "heading" ? 0 : kind === "negated" ? 2 : 1;
+        matchNote(row, kind);
         if (match) shown++;
         else if (found && terms.length) outside++;
       });
+      // With a search, the best matches come first: those in what the row
+      // shows, then those in the purpose text, then those that mention the
+      // words only as something the data will not be used for. A column sort
+      // the reader chose is left alone.
+      var ranked = !!hits && !sorted();
+      if (reordered && sorted()) reordered = false;
+      if (ranked || reordered) {
+        tables.forEach(function (table) {
+          var body = table.tBodies[0];
+          var order = Array.prototype.slice.call(body.rows);
+          order.sort(function (a, b) {
+            return (ranked ? a.dataset.rank - b.dataset.rank : 0) || a.dataset.order - b.dataset.order;
+          });
+          order.forEach(function (row) { body.appendChild(row); });
+        });
+        reordered = ranked;
+      }
       // The lists kept apart below the table (agreements no longer listed, or
       // only in the earlier registers) have counts of their own.
       var apartShown = filterArchived(text ? text.value : "");
@@ -338,6 +413,7 @@
           : shown === total
           ? "Showing all " + total.toLocaleString("en-GB") + " " + noun + "."
           : "Showing " + shown.toLocaleString("en-GB") + " of " + total.toLocaleString("en-GB") + " " + noun + "." +
+            (reordered ? " Best matches first." : "") +
             (outside ? " " + outside.toLocaleString("en-GB") + " more " + (outside === 1 ? noun.replace(/s$/, "") + " matches" : noun + " match") + " outside these filters. " : "");
         if (outside) {
           var showAll = document.createElement("button");
