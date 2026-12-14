@@ -89,7 +89,8 @@
 {% endif %}
 {% if not agreement.archived %}
 <p class="term-status">{{ status_tag(agreement, meta.as_of) }}
-  {% if in_term %}In term in the {{ meta.edition|edition }} edition: the latest version runs to {{ agreement.coverage_end|date }}.
+  {% if in_term and agreement.latest_start > meta.as_of %}Approved but not yet started: the latest version runs from {{ agreement.latest_start|date }} to {{ agreement.coverage_end|date }}.
+  {% elif in_term %}In term in the {{ meta.edition|edition }} edition: the latest version runs to {{ agreement.coverage_end|date }}.
   {% elif agreement.coverage_end %}The latest version ended on {{ agreement.coverage_end|date }}. The {{ meta.edition|edition }} register still lists the agreement, but its term has passed.
   {% else %}The register gives no end date for the latest version.{% endif %}</p>
 {% endif %}
@@ -159,10 +160,14 @@
   ("Expected measurable benefits", v.expected_benefits),
   ("Benefits reported so far", v.yielded_benefits),
 ] %}
-{# The objective is what a reader came for, so it starts open; the rest fold. #}
+{# The objective is what a reader came for, so it starts open when nothing
+   above answers that; the rest fold. With an overview above it, the objective
+   folds too: on a phone it can run to fifteen screens before the benefits,
+   papers and datasets. A search still opens the sections it matches
+   (assets/highlight.js). #}
 <div class="prose-block">
 <h3>{{ section }}</h3>
-<details class="fold" data-highlight{% if loop.first and text %} open{% endif %}>
+<details class="fold" data-highlight{% if loop.first and text and not overview %} open{% endif %}>
   {{ fold_summary(section|lower) }}
   {% if text %}
     {% for para in text|paragraphs %}<p>{{ para }}</p>{% endfor %}
@@ -197,7 +202,7 @@
 {% set legal_bases = v.datasets|map(attribute='legal_basis')|select|unique|list %}
 <p class="hint"><strong>Legal basis for provision:</strong> {{ legal_bases|join("; ") if legal_bases else "Not stated" }}</p>
 <div class="table-scroll">
-<table class="data-table" data-highlight>
+<table class="data-table stack" data-highlight>
   <caption class="visually-hidden">Datasets approved under {{ v.reference }}</caption>
   <thead><tr>
     <th scope="col">Dataset</th><th scope="col">Type of data</th><th scope="col">Sensitivity</th>
@@ -207,10 +212,10 @@
   {% for d in v.datasets %}
     <tr>
       <th scope="row">{% if d.name|dataset_slug in dataset_slugs %}<a href="{{ meta.base_path }}/datasets/{{ d.name|dataset_slug }}/">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}</th>
-      <td>{{ d.type_of_data or "—" }}</td>
-      <td>{{ d.sensitivity or "—" }}</td>
-      <td>{{ d.frequency or "—" }}</td>
-      <td>{{ d.confidentiality or "—" }}</td>
+      <td data-label="Type of data">{{ d.type_of_data or "—" }}</td>
+      <td data-label="Sensitivity">{{ d.sensitivity or "—" }}</td>
+      <td data-label="Frequency">{{ d.frequency or "—" }}</td>
+      <td data-label="Confidential data">{{ d.confidentiality or "—" }}</td>
     </tr>
   {% endfor %}
   </tbody>

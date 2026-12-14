@@ -52,6 +52,15 @@ class Overview(unittest.TestCase):
         head = page[: page.index("</head>")]
         self.assertNotIn("Leeds studies", head)
 
+    def test_the_objective_folds_under_an_overview(self):
+        # Without an overview the objective starts open (tests/test_site.py);
+        # with one, the overview answers what the agreement is for.
+        with tempfile.TemporaryDirectory() as directory:
+            page = build_with({REFERENCE: entry()}, Path(directory))
+        purpose = page[page.index('id="purpose"'):page.index('id="datasets"')]
+        self.assertIn("Objective for processing", purpose)
+        self.assertNotIn("data-highlight open>", purpose)
+
     def test_an_expired_agreement_says_when_its_term_ended(self):
         # Overviews are rewritten only when the text changes, so one written
         # while an agreement ran can outlive its term.
