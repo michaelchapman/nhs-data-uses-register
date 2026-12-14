@@ -131,6 +131,13 @@ class BuiltSite(unittest.TestCase):
         self.assertIn("Objective for processing", sections[0])
         self.assertFalse(any('data-highlight open>' in s for s in sections[1:]))
 
+    def test_an_agreement_not_yet_started_says_when_it_starts(self):
+        status = build.environment().get_template("_status.html").module.status_tag
+        as_of = "2026-12-01"
+        self.assertIn("Starts February 2027", str(status({"coverage_end": "2028-01-31", "latest_start": "2027-02-01"}, as_of)))
+        self.assertIn("In term", str(status({"coverage_end": "2028-01-31", "latest_start": "2026-02-01"}, as_of)))
+        self.assertIn("Expired", str(status({"coverage_end": "2026-01-31", "latest_start": "2025-02-01"}, as_of)))
+
     def test_a_folded_sections_heading_sits_outside_its_toggle(self):
         # Some screen readers drop a heading inside a <summary> from the page's
         # list of headings, so the heading goes above and the toggle names it.
@@ -477,7 +484,7 @@ class Downloads(unittest.TestCase):
         self.assertIn("<h1>Get the data</h1>", page)
         self.assertIn('href="https://example.test/source.xlsx"', page)
         self.assertIn('href="https://example.test/repo/tree/main/data/facts"', page)
-        nav = home[home.index('<nav aria-label="Main">'):home.index("</nav>")]
+        nav = home[home.index('<nav aria-label="Main"'):home.index("</nav>")]
         self.assertNotIn("/downloads/", nav)
         self.assertIn('href="/downloads/">Get the data</a>', home)
 

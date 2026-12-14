@@ -80,8 +80,8 @@ def check(site: Path, base_path: str = "") -> list[str]:
         if status != row["status"]:
             problems.append(f"{row['href']}: status {row['status']} in the list, {status} on the page")
         # An overview written while the agreement ran must say, once it has
-        # ended, that its term has passed.
-        if 'class="overview-text"' in page and status != "in-term" and "read the summary as what it was for" not in page:
+        # ended, that its term has passed. One not yet started has not ended.
+        if 'class="overview-text"' in page and status not in ("in-term", "not-started") and "read the summary as what it was for" not in page:
             problems.append(f"{row['href']}: an ended agreement's overview doesn't say its term has passed")
         if 'id="papers"' in page:
             with_papers += 1
