@@ -25,7 +25,10 @@
 <header class="site-header">
   <div class="wrap">
     <p class="site-title"><a href="{{ meta.base_path }}/">{{ meta.site_name }}</a></p>
-    <nav aria-label="Main">
+    {# On a phone, assets/nav.js folds the links behind this button. Without
+       script it stays hidden and the links show. #}
+    <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+    <nav aria-label="Main" id="site-nav">
       <ul>
         {# The section the page is in is marked: its own index as the current
            page, and every page under it as the current section. #}
@@ -47,10 +50,12 @@
   </div>
 </header>
 
+{# One line, like a GOV.UK phase banner, so a phone shows the page under it.
+   The About page sets out the caveats in full. #}
 <aside class="notice-bar" aria-label="Unofficial site">
   <div class="wrap">
-    <p><strong>Unofficial.</strong> This site is an experimental reformatting of data published by NHS England. It is not endorsed by NHS England. Always check the
-      <a href="{{ meta.source_page }}">official Data Uses Register</a> before relying on anything here.</p>
+    <p><strong class="phase-tag">Unofficial</strong> Not endorsed by NHS England. Check the
+      <a href="{{ meta.source_page }}">official register</a> before relying on it.</p>
   </div>
 </aside>
 
@@ -66,6 +71,7 @@
   </div>
 </footer>
 <script src="{{ meta.base_path }}/assets/print.js" defer></script>
+<script src="{{ meta.base_path }}/assets/nav.js" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

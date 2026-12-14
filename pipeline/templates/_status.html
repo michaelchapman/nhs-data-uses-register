@@ -1,11 +1,15 @@
 {# Whether an agreement is in term as of the edition, from `coverage_end`: the
-   latest version's end date, which supersedes the earlier versions'. #}
+   latest version's end date, which supersedes the earlier versions'. One whose
+   latest version starts after the edition is approved but not yet running: it
+   counts with those in term, as it has not ended, but its tag says when it
+   starts rather than "In term". #}
 {% macro status_cell(a, as_of) -%}
 <td data-label="Status" data-sort="{{ '1' if a.coverage_end >= as_of else '0' }}">{{ status_tag(a, as_of) }}</td>
 {%- endmacro %}
 
 {% macro status_tag(a, as_of) -%}
-{%- if a.coverage_end >= as_of -%}<span class="tag tag-in-term">In term</span>
+{%- if a.coverage_end >= as_of and a.latest_start and a.latest_start > as_of -%}<span class="tag tag-not-started">Starts {{ a.latest_start|month }}</span>
+{%- elif a.coverage_end >= as_of -%}<span class="tag tag-in-term">In term</span>
 {%- elif a.coverage_end -%}<span class="tag tag-expired">Expired</span>
 {%- else -%}<span class="tag tag-expired">End not stated</span>
 {%- endif -%}
